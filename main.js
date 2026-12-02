@@ -20,14 +20,14 @@ const conLog = (message, isError = false) => {
         zoneStr = `UTC`;
     } else {
         zoneStr = `UTC${zone / 60}`;
-    };
+    }
     let output = `[${dateStr.substring(0, 10)} ${dateStr.substring(11, 19)} (${zoneStr})] ${message}`;
 
     if (isError) {
         console.error(output);
     } else {
         console.log(output);
-    };
+    }
 };
 
 let config = {};
@@ -37,17 +37,17 @@ try {
     config = require('./config.js');
 } catch (ex) {
     conLog('Failed to load config.js', true);
-};
+}
 try {
     pMode = require('./data/mode.private.js');
 } catch (ex) {
     conLog('Failed to load mode.private.js', true);
-};
+}
 try {
     gMode = require('./data/mode.group.js');
 } catch (ex) {
     conLog('Failed to load mode.group.js', true);
-};
+}
 
 const jieba = Jieba.withDict(jiebaDict);
 
@@ -84,12 +84,12 @@ try {
     petText = require('./text/pet.text.js');
 } catch (ex) {
     conLog('Failed to load pet.text.js', true);
-};
+}
 try {
     petList = require('./data/pet.list.js');
 } catch (ex) {
     conLog('Failed to load pet.list.js', true);
-};
+}
 
 let gongText = {};
 let gongFormat = [];
@@ -97,12 +97,12 @@ try {
     gongText = require('./text/gong.text.js');
 } catch (ex) {
     conLog('Failed to load gong.text.js', true);
-};
+}
 try {
     gongFormat = require('./text/gong.format.js');
 } catch (ex) {
     conLog('Failed to load gong.format.js', true);
-};
+}
 
 let kufonText = {};
 let kufonFormat = [];
@@ -110,12 +110,12 @@ try {
     kufonText = require('./text/kufon.text.js');
 } catch (ex) {
     conLog('Failed to load kufon.text.js', true);
-};
+}
 try {
     kufonFormat = require('./text/kufon.format.js');
 } catch (ex) {
     conLog('Failed to load kufon.format.js', true);
-};
+}
 
 let pGt = {};
 let gGt = {};
@@ -123,12 +123,12 @@ try {
     pGt = require('./data/gt.private.js');
 } catch (ex) {
     conLog('Failed to load gt.private.js', true);
-};
+}
 try {
     gGt = require('./data/gt.group.js');
 } catch (ex) {
     conLog('Failed to load gt.group.js', true);
-};
+}
 
 let pAIxxz = {};
 let gAIxxz = {};
@@ -137,17 +137,17 @@ try {
     pAIxxz = require('./data/AIxxz.private.js');
 } catch (ex) {
     conLog('Failed to load AIxxz.private.js', true);
-};
+}
 try {
     gAIxxz = require('./data/AIxxz.group.js');
 } catch (ex) {
     conLog('Failed to load AIxxz.group.js', true);
-};
+}
 try {
     AIxxzUUID = require('./data/AIxxz.uuid.js');
 } catch (ex) {
     conLog('Failed to load AIxxz.uuid.js', true);
-};
+}
 let AIxxzUK = new Map();
 
 let wtfurryDic = {};
@@ -156,12 +156,12 @@ try {
     wtfurryDic = require('./text/wtfurry.index.js');
 } catch (ex) {
     conLog('Failed to load wtfurry.index.js', true);
-};
+}
 try {
     wtfurryIndy_s = require('./text/wtfurry.indy_s.js');
 } catch (ex) {
     conLog('Failed to load wtfurry.indy_s.js', true);
-};
+}
 
 const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
@@ -170,7 +170,7 @@ const arrayRandom = (arr, unique) => {
     let random = arr[index];
     if (unique) {
         arr.splice(index, 1);
-    };
+    }
     return random;
 };
 
@@ -181,7 +181,7 @@ const writeConfig = (config, file) => {
     fs.writeFile(file, buf, (err) => {
         if (err) {
             conLog(`Failed to write ${path.basename(file)}`, true);
-        };
+        }
     });
 };
 
@@ -196,7 +196,7 @@ const reply = async (rawdata, message, options) => {
         } else {
             length = [...message].length;
             message = qqbot.escape(message);
-        };
+        }
 
         if (rawdata.group) {
             if (rawdata.from === 80000000) {
@@ -204,14 +204,14 @@ const reply = async (rawdata, message, options) => {
                     id = await qqbot.sendGroupMessage(rawdata.group, message, { noEscape: true });
                 } catch (ex) {
                     timeout = true;
-                };
+                }
             } else {
                 try {
                     id = await qqbot.sendGroupMessage(rawdata.group, `[CQ:at,qq=${rawdata.from}] ${message}`, { noEscape: true });
                 } catch (ex) {
                     timeout = true;
-                };
-            };
+                }
+            }
             // 这里要注意，数组即使为空也为真值，这与空字符串不同
             if (qqbot.parseMessage(message).extra.ats.length > 0) {
                 let conout = message;
@@ -221,35 +221,35 @@ const reply = async (rawdata, message, options) => {
                         promises.push(Promise.resolve(rawdata.user));
                     } else {
                         promises.push(qqbot.groupMemberInfo(rawdata.group, at).catch(_ => {}));
-                    };
-                };
+                    }
+                }
                 Promise.all(promises).then((infos) => {
                     for (let info of infos) {
                         conout = conout.replace(new RegExp(`\\[CQ:at,qq=${info.qq}\\]`, 'gu'), `@${qqbot.escape(info.groupCard || info.name || info.qq.toString())}`);
-                    };
+                    }
                     conout = qqbot.parseMessage(conout).text;
                     if (rawdata.from === 80000000) {
                         conLog(`${timeout ? 'Timeout' : 'Output'}: ${qqbot.parseMessage(conout).text}`, timeout);
                     } else {
                         conLog(`${timeout ? 'Timeout' : 'Output'}: @${rawdata.user.groupCard || rawdata.user.name || rawdata.user.qq.toString()} ${qqbot.parseMessage(conout).text}`, timeout);
-                    };
+                    }
                 }).catch(_ => {});
             } else if (rawdata.from === 80000000) {
                 conLog(`${timeout ? 'Timeout' : 'Output'}: ${qqbot.parseMessage(message).text}`, timeout);
             } else {
                 conLog(`${timeout ? 'Timeout' : 'Output'}: @${rawdata.user.groupCard || rawdata.user.name || rawdata.user.qq.toString()} ${qqbot.parseMessage(message).text}`, timeout);
-            };
+            }
         } else {
             try {
                 id = await qqbot.sendPrivateMessage(rawdata.from, message, { noEscape: true });
             } catch (ex) {
                 timeout = true;
-            };
+            }
             conLog(`${timeout ? 'Timeout' : 'Output'}: ${qqbot.parseMessage(message).text}`, timeout);
-        };
+        }
 
         return id;
-    };
+    }
 };
 
 const jinkohChishoh = (question) => {
@@ -271,13 +271,13 @@ const AIxxz = async (rawdata, question, lang = 'zh-CN', city = '', callback) => 
         uuid = crypto.randomUUID();
         AIxxzUUID[rawdata.from] = uuid;
         writeConfig(AIxxzUUID, './data/AIxxz.uuid.js');
-    };
+    }
 
     if (rawdata.extra.images.length > 0) {
         let answer = '收到图片';
         callback(answer);
         return;
-    };
+    }
 
     let uk = AIxxzUK.get(uuid);
     if (!uk) {
@@ -287,7 +287,7 @@ const AIxxz = async (rawdata, question, lang = 'zh-CN', city = '', callback) => 
         let getUKChunk = JSON.parse(Buffer.from(getUKBuf).toString());
         uk = getUKChunk.data[uuid].uk;
         AIxxzUK.set(uuid, uk);
-    };
+    }
     // 请求回答
     let getAnswerPostData = `app=${encodeURIComponent(config.appid || 'dcXbXX0X')}&dev=${encodeURIComponent(uuid)}&uk=${encodeURIComponent(uk)}&text=${encodeURIComponent(question)}&lang=${encodeURIComponent(lang)}&nickname=${encodeURIComponent(rawdata.user.groupCard || rawdata.user.name || rawdata.user.qq.toString())}&city=${encodeURIComponent(city)}`;
     let getAnswer = await fetch('http://xxz_ai.aiibt.cn/api3.php', { method: 'POST', body: getAnswerPostData, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
@@ -299,7 +299,7 @@ const AIxxz = async (rawdata, question, lang = 'zh-CN', city = '', callback) => 
         chunk = JSON.parse(chunk);
     } catch (ex) {
         conLog(ex, true);
-    };
+    }
     // 先用数组存储回答，因为小信子的返回格式比较复杂
     let answer = [];
     // 排序优先度
@@ -309,19 +309,19 @@ const AIxxz = async (rawdata, question, lang = 'zh-CN', city = '', callback) => 
         let ib = order.indexOf(b);
         if (ia === ib) {
             return 0;
-        };
+        }
         if (ia === -1) {
             return 1;
-        };
+        }
         if (ib === -1) {
             return -1;
-        };
+        }
         if (ia < ib) {
             return -1;
-        };
+        }
         if (ia > ib) {
             return 1;
-        };
+        }
     };
     // 音乐连链接都没返回，所以没有处理的必要
     if (chunk.xxztype === 'music') {
@@ -329,20 +329,20 @@ const AIxxz = async (rawdata, question, lang = 'zh-CN', city = '', callback) => 
     } else if (chunk.xxztype === 'weather' && chunk.datatype === 'weather'){
         if (chunk.city) {
             answer.push(chunk.city);
-        };
+        }
         for (let data of chunk.data) {
             let line1 = [data.date, data.temperature].filter((value) => value).join('　');
             let line2 = [data.weather, data.wind].filter((value) => value).join('　');
             if (line1) {
                 answer.push(line1);
-            };
+            }
             if (line2) {
                 answer.push(line2);
-            };
+            }
             if (data.dayPictureUrl) {
                 answer.push(`\u{D800}${data.dayPictureUrl}`);
-            };
-        };
+            }
+        }
     } else if (chunk.data && chunk.data.text1) {
         answer.push(chunk.data.text1);
     } else if (Array.isArray(chunk.data)) {
@@ -353,45 +353,45 @@ const AIxxz = async (rawdata, question, lang = 'zh-CN', city = '', callback) => 
                 // 如果链接与图片重复，筛掉
                 if (!data2.match(/BBSCOLN/u) && !(data.link === data.picurl && data2 === 'link')) {
                     list.push(data2);
-                };
-            };
+                }
+            }
             list.sort(sort);
             for (let data2 of list) {
                 if (data2 === 'picurl') {
                     if (data.picurl) {
                         answer.push(`\u{D800}${data.picurl}`);
-                    };
+                    }
                 } else {
                     answer.push(data[data2]);
-                };
-            };
-        };
+                }
+            }
+        }
     } else if (Object.prototype.toString.call(chunk.data) === '[object Object]') {
         let list = [];
         for (let data in chunk.data) {
             if (!data.match(/BBSCOLN/u) && !(chunk.data.link === chunk.data.picurl && data === 'link')) {
                 list.push(data);
-            };
-        };
+            }
+        }
         list.sort(sort);
         for (let data of list) {
             if (data === 'picurl') {
                 if (chunk.data.picurl) {
                     answer.push(`\u{D800}${chunk.data.picurl}`);
-                };
+                }
             } else {
                 answer.push(chunk.data[data]);
-            };
-        };
+            }
+        }
     } else if (!chunk.data) {
         if (chunk.note) {
             answer.push(chunk.note);
         } else {
             return;
-        };
+        }
     } else {
         answer.push(chunk.data);
-    };
+    }
     // 处理 URI……以及图片？
     let answerURI = [];
     for (let data of answer) {
@@ -414,11 +414,11 @@ const AIxxz = async (rawdata, question, lang = 'zh-CN', city = '', callback) => 
             } else {
                 data = encodeURI(data).replace(/%25/gu, '%');
                 answerURI.push(qqbot.escape(data));
-            };
+            }
         } else {
             answerURI.push(qqbot.escape(data));
-        };
-    };
+        }
+    }
     // 将数组转为换行字符串
     // 注意小信子本身返回的数据就掺杂着 CR LF
     answer = toLF(answerURI.join('\n'));
@@ -432,14 +432,14 @@ const AIxxz = async (rawdata, question, lang = 'zh-CN', city = '', callback) => 
             remindMessage = `提醒時間到了！${remindMessage}`;
         } else {
             remindMessage = `提醒时间到了！${remindMessage}`;
-        };
+        }
         if (!(chunk.data === '提醒時間最短為1分鐘！' || chunk.data === '提醒时间最短为1分钟！')) {
             // 获取当前时间，并与小信子返回的时间相减，然后延时
             let delay = remindTime - new Date();
             await sleep(delay);
             callback(remindMessage);
-        };
-    };
+        }
+    }
 };
 
 const pet = (user, input, randomDie = undefined) => {
@@ -455,7 +455,7 @@ const pet = (user, input, randomDie = undefined) => {
             pet.name = input.replace(/^[领領][养養] ?/gu, '');
             pet.dead = false;
             output = eval(`\`${arrayRandom(petText.adopt)}\``);
-        };
+        }
     } else if (input.match(/^[喂餵投]食/u)) {
         if (pet.dead) {
             output = eval(`\`${arrayRandom(petText.dead)}\``);
@@ -471,10 +471,10 @@ const pet = (user, input, randomDie = undefined) => {
             } else {
                 output = eval(`\`${arrayRandom(petText.badEnding)}\``);
                 pet.dead = true;
-            };
+            }
         } else {
             output = eval(`\`${arrayRandom(petText.adoptRemind)}\``);
-        };
+        }
     } else if (input.match(/^([宠寵]物|[状狀][态態])/u)) {
         if (pet.dead) {
             output = eval(`\`${arrayRandom(petText.dead)}\``);
@@ -482,7 +482,7 @@ const pet = (user, input, randomDie = undefined) => {
             output = eval(`\`${arrayRandom(petText.feed)}\``);
         } else {
             output = eval(`\`${arrayRandom(petText.adoptRemind)}\``);
-        };
+        }
     // 如果发红包且宠物死了，复活宠物
     } else if (input.match(/\[CQ:hb,.*?\]/u) && pet.dead) {
         output = eval(`\`${arrayRandom(petText.revive)}\``);
@@ -491,7 +491,7 @@ const pet = (user, input, randomDie = undefined) => {
     } else if (randomDie === undefined ? pet.dead === false && Math.random() < 0.005 : pet.dead === false && randomDie) {
         output = eval(`\`${arrayRandom(petText.randomDie)}\``);
         pet.dead = true;
-    };
+    }
     // 处理完毕后更改设定
     petList[user] = pet;
     writeConfig(petList, './data/pet.list.js');
@@ -503,7 +503,7 @@ const alphaGong = () => {
     let output = eval(`\`${arrayRandom(gongFormat)}\``);
     if (config.simply) {
         output = new OpenCC('t2s.json').convertSync(output);
-    };
+    }
     return output;
 };
 
@@ -522,13 +522,13 @@ const googleTranslate = async (text, src = 'auto', tgt = 'en') => {
         chunk = JSON.parse(JSON.parse(chunk)[0][2]);
     } catch (ex) {
         conLog(ex, true);
-    };
+    }
     let output = '';
     for (let result of chunk[1][0][0][5]) {
         if (result[0] !== null) {
             output += result[0];
-        };
-    };
+        }
+    }
     return output;
 };
 
@@ -542,7 +542,7 @@ const baiduFanyi = async (text, src = 'auto', tgt = 'en') => {
                 d = d >= 'a' ? d.charCodeAt(0) - 87 : parseInt(d);
                 d = b[c + 1] === '+' ? a >>> d : a << d;
                 a = b[c] === '+' ? a + d & 4294967295 : a ^ d;
-            };
+            }
             return a;
         };
         let gtkInt = parseInt(gtk.split('.')[0]);
@@ -552,23 +552,23 @@ const baiduFanyi = async (text, src = 'auto', tgt = 'en') => {
             let b = text.length;
             if (b > 30) {
                 text = text.substr(0, 10) + text.substr(Math.floor(b / 2) - 5, 10) + text.substr(-10, 10);
-            };
+            }
         } else {
             let c = [];
             for (let d = text.split(/[\uD800-\uDBFF][\uDC00-\uDFFF]/), e = 0, f = d.length; f > e; e++) {
                 if (d[e] !== '') {
                     // 此处 split 也不好用 [...] 代替，因为 non-BMP 两者存在差异
                     c.push.apply(c, d[e].split(''));
-                };
+                }
                 if (e !== f - 1) {
                     c.push(a[e]);
-                };
-            };
+                }
+            }
             let g = c.length;
             if (g > 30) {
                 text = c.slice(0, 10).join('') + c.slice(Math.floor(g / 2) - 5, Math.floor(g / 2) + 5).join('') + c.slice(-10).join('');
-            };
-        };
+            }
+        }
         let h = [];
         for (let i = 0, j = 0; j < text.length; j++) {
             let k = text.charCodeAt(j);
@@ -584,23 +584,23 @@ const baiduFanyi = async (text, src = 'auto', tgt = 'en') => {
                         h[i++] = k >> 12 & 63 | 128;
                     } else {
                         h[i++] = k >> 12 | 224;
-                    };
+                    }
                     h[i++] = k >> 6 & 63 | 128;
-                };
+                }
                 h[i++] = 63 & k | 128;
-            };
-        };
+            }
+        }
         let l = gtkInt;
         let m;
         for (m = 0; m < h.length; m++) {
             l += h[m];
             l = nazo(l, '+-a^+6');
-        };
+        }
         l = nazo(l, '+-3^+b+-f');
         l ^= gtkDec;
         if (l < 0) {
             l = (2147483647 & l) + 2147483648;
-        };
+        }
         l %= 1e6;
         return `${l}.${l ^ gtkInt}`;
     };
@@ -625,13 +625,13 @@ const baiduFanyi = async (text, src = 'auto', tgt = 'en') => {
         chunk = JSON.parse(chunk);
     } catch (ex) {
         conLog(ex, true);
-    };
+    }
     let output = [];
     if (chunk.trans_result) {
         for (let result of chunk.trans_result.data) {
             output.push(result.dst);
-        };
-    };
+        }
+    }
     output = output.join('\n');
     return output;
 };
@@ -645,7 +645,7 @@ const couplet = async (text) => {
         chunk = JSON.parse(chunk);
     } catch (ex) {
         conLog(ex, true);
-    };
+    }
     return chunk.output[0];
 };
 
@@ -664,8 +664,8 @@ const charCode = (str) => {
                 output.push(usv(chr));
             } else {
                 output.push(buf2hex(new TextEncoder(encoding).encode(chr)));
-            };
-        };
+            }
+        }
         return output.join(' ');
     };
 
@@ -721,8 +721,8 @@ const jiowjeh = (question) => {
         for (let p of patterns) {
             if (strIn.match(new RegExp(p, 'u'))) {
                 return true;
-            };
-        };
+            }
+        }
         return false;
     };
 
@@ -734,7 +734,7 @@ const jiowjeh = (question) => {
         return arrayRandom(questionAnswers);
     } else {
         return arrayRandom(universalAnswers);
-    };
+    }
 };
 
 // 移植自 https://github.com/Meeken1998/wtfurry
@@ -748,20 +748,20 @@ const wtfurry = (sentence) => {
         try {
             if (list[i].tag === 'x' && list[i + 1].tag === 'x' && wtfurryIndy_s[list[i].tag][i].includes(list[i].word) && wtfurryIndy_s[list[i + 1].tag][i + 1].includes(list[i + 1].word)) {
                 list[i].word = '';
-            };
-        } catch {};
+            }
+        } catch {}
 
         if (list[i] && list[i].tag && wtfurryDic[list[i].tag] && wtfurryDic[list[i].tag][list[i].word] && wtfurryDic[list[i].tag][list[i].word].length) {
             list[i].word = arrayRandom(wtfurryDic[list[i].tag][list[i].word]);
-        };
+        }
 
         str += list[i].word;
         i += 1;
-    };
+    }
 
     if (list && list[0] && list[0].tag && (list[0].tag === 'r' || list[0].tag === 'm')) {
         str = `${arrayRandom(wtfurryDic.emm)}${str}`;
-    };
+    }
 
     return str;
 };
@@ -782,7 +782,7 @@ const yngshiau = async (event0, event1) => {
         let getImgBuf = await getImg.arrayBuffer();
         fs.writeFileSync(filepath, Buffer.from(getImgBuf));
         template[1] = `[CQ:image,file=${qqbot.escape(filepath, true)}]\n`;
-    };
+    }
     return template.join('');
 };
 
@@ -791,7 +791,7 @@ const zuzi = async (str) => {
     let get = await fetch(`http://zu.zi.tools/${encodeURIComponent(str)}.png`);
     if (get.status === 400) {
         return '非法语句！！';
-    };
+    }
     let normalised = Buffer.from(get.headers.get('x-zi-tools-normalized-ids'), 'base64').toString();
     let matches = Buffer.from(get.headers.get('x-zi-tools-matches-characters'), 'base64').toString().split(' ').filter((value) => value);
     let getBuf = await get.arrayBuffer();
@@ -807,7 +807,7 @@ const ichara = async (str) => {
         let getHTMLBuf = await getHTML.arrayBuffer();
         let html = Buffer.from(getHTMLBuf).toString();
         str = html.match(/target='_BLANK'>(.*?)</u)[1];
-    };
+    }
     let get = await fetch(`https://www.ichara.cn/web/yunlizaoziweb/createPng.php?str=${encodeURIComponent(str)}&fontcolor=000000&area=G&dbname=ids&idsname=idslte&bgimgpath=blank`);
     let getBuf = await get.arrayBuffer();
     let filepath = path.join(cacheDir, Date.now().toString());
@@ -829,7 +829,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
             pMode[rawdata.from] = undefined;
             reply(rawdata, `已清除单 QQ 模式。\n${modeList}`);
             writeConfig(pMode, './data/mode.private.js');
-        };
+        }
     } else if (config.gModeSwitch && rawdata.extra.ats.includes(botQQ) && rawdata.raw.replace(new RegExp(`\\[CQ:at,qq=${botQQ}\\] ?`, 'gu'), '').match(new RegExp(config.gModeSwitch, 'u'))) {
         let newMode = qqbot.parseMessage(rawdata.raw.replace(new RegExp(`\\[CQ:at,qq=${botQQ}\\] ?`, 'gu'), '').replace(new RegExp(config.gModeSwitch, 'gu'), '')).text;
         if (newMode) {
@@ -840,7 +840,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
             gMode[rawdata.group] = undefined;
             reply(rawdata, `已清除单群模式。\n${modeList}`);
             writeConfig(gMode, './data/mode.group.js');
-        };
+        }
     } else if (config.modeSwitch && rawdata.extra.ats.includes(botQQ) && rawdata.raw.replace(new RegExp(`\\[CQ:at,qq=${botQQ}\\] ?`, 'gu'), '').match(new RegExp(config.modeSwitch, 'u'))) {
         let newMode = qqbot.parseMessage(rawdata.raw.replace(new RegExp(`\\[CQ:at,qq=${botQQ}\\] ?`, 'gu'), '').replace(new RegExp(config.modeSwitch, 'gu'), '')).text;
         if (newMode) {
@@ -851,14 +851,14 @@ qqbot.on('GroupMessage', async (rawdata) => {
             let current = [];
             if (pMode[rawdata.from]) {
                 current.push(`单 QQ 模式为「${pMode[rawdata.from]}」`);
-            };
+            }
             if (gMode[rawdata.group]) {
                 current.push(`单群模式为「${gMode[rawdata.group]}」`);
-            };
+            }
             current.push(`全局模式为「${config.mode}」`);
             current = `当前${current.join('，')}。`;
             reply(rawdata, `${current}\n${modeList}`);
-        };
+        }
     } else if (config.forceWriteSwitch && rawdata.extra.ats.includes(botQQ) && rawdata.raw.replace(new RegExp(`\\[CQ:at,qq=${botQQ}\\] ?`, 'gu'), '').match(new RegExp(config.forceWriteSwitch, 'u'))) {
         try {
             fs.accessSync('./data/');
@@ -867,8 +867,8 @@ qqbot.on('GroupMessage', async (rawdata) => {
                 fs.mkdirSync('./data/');
             } catch (err) {
                 conLog(`Failed to create data directory`, true);
-            };
-        };
+            }
+        }
         writeConfig(config, './config.js');
         writeConfig(pMode, './data/mode.private.js');
         writeConfig(gMode, './data/mode.group.js');
@@ -889,7 +889,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
             mode = gMode[rawdata.group];
         } else {
             mode = config.mode;
-        };
+        }
         switch (mode) {
             // 人工智障（Jinkō Chishō），现代日本语与「人工池沼」同音
             // 或许也可以用国语罗马字，叫 Rengong Jyhjanq，甚至 Rengong Chyrjao
@@ -898,7 +898,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                     let question = rawdata.raw.replace(new RegExp(`\\[CQ:at,qq=${botQQ}\\] ?`, 'gu'), '');
                     let answer = jinkohChishoh(question);
                     reply(rawdata, answer, { noEscape: true });
-                };
+                }
                 break;
 
             // 小信子，真·人工池沼
@@ -916,7 +916,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             pAIxxz[rawdata.from].lang = undefined;
                             reply(rawdata, `已清除单 QQ 语文。`);
                             writeConfig(pAIxxz, './data/AIxxz.private.js');
-                        };
+                        }
                     } else if (config.pCitySwitch && question.match(new RegExp(config.pCitySwitch, 'u'))) {
                         pAIxxz[rawdata.from] = pAIxxz[rawdata.from] || {};
                         let newCity = qqbot.parseMessage(question.replace(new RegExp(config.pCitySwitch, 'gu'), '')).text;
@@ -928,7 +928,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             pAIxxz[rawdata.from].city = undefined;
                             reply(rawdata, `已清除单 QQ 城市。`);
                             writeConfig(pAIxxz, './data/AIxxz.private.js');
-                        };
+                        }
                     } else if (config.gLangSwitch && question.match(new RegExp(config.gLangSwitch, 'u'))) {
                         gAIxxz[rawdata.group] = gAIxxz[rawdata.group] || {};
                         let newLang = qqbot.parseMessage(question.replace(new RegExp(config.gLangSwitch, 'gu'), '')).text;
@@ -940,7 +940,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             gAIxxz[rawdata.group].lang = undefined;
                             reply(rawdata, `已清除单群语文。`);
                             writeConfig(gAIxxz, './data/AIxxz.group.js');
-                        };
+                        }
                     } else if (config.gCitySwitch && question.match(new RegExp(config.gCitySwitch, 'u'))) {
                         gAIxxz[rawdata.group] = gAIxxz[rawdata.group] || {};
                         let newCity = qqbot.parseMessage(question.replace(new RegExp(config.gCitySwitch, 'gu'), '')).text;
@@ -952,7 +952,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             gAIxxz[rawdata.group].city = undefined;
                             reply(rawdata, `已清除单群城市。`);
                             writeConfig(gAIxxz, './data/AIxxz.group.js');
-                        };
+                        }
                     } else if (config.langSwitch && question.match(new RegExp(config.langSwitch, 'u'))) {
                         let newLang = qqbot.parseMessage(question.replace(new RegExp(config.langSwitch, 'gu'), '')).text;
                         if (newLang) {
@@ -963,14 +963,14 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             let current = [];
                             if (pAIxxz[rawdata.from] && pAIxxz[rawdata.from].lang) {
                                 current.push(`单 QQ 语文为「${pAIxxz[rawdata.from].lang}」`);
-                            };
+                            }
                             if (gAIxxz[rawdata.group] && gAIxxz[rawdata.group].lang) {
                                 current.push(`单群语文为「${gAIxxz[rawdata.group].lang}」`);
-                            };
+                            }
                             current.push(`全局语文为「${config.lang}」`);
                             current = `当前${current.join('，')}。`;
                             reply(rawdata, current);
-                        };
+                        }
                     } else if (config.citySwitch && question.match(new RegExp(config.citySwitch, 'u'))) {
                         let newCity = qqbot.parseMessage(question.replace(new RegExp(config.citySwitch, 'gu'), '')).text;
                         if (newCity) {
@@ -981,14 +981,14 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             let current = [];
                             if (pAIxxz[rawdata.from] && pAIxxz[rawdata.from].city) {
                                 current.push(`单 QQ 城市为「${pAIxxz[rawdata.from].city}」`);
-                            };
+                            }
                             if (gAIxxz[rawdata.group] && gAIxxz[rawdata.group].city) {
                                 current.push(`单群城市为「${gAIxxz[rawdata.group].city}」`);
-                            };
+                            }
                             current.push(`全局城市为「${config.city}」`);
                             current = `当前${current.join('，')}。`;
                             reply(rawdata, current);
-                        };
+                        }
                     } else {
                         let lang;
                         let city;
@@ -998,20 +998,20 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             lang = gAIxxz[rawdata.group].lang;
                         } else {
                             lang = config.lang || 'zh-CN';
-                        };
+                        }
                         if (pAIxxz[rawdata.from] && pAIxxz[rawdata.from].city) {
                             city = pAIxxz[rawdata.from].city;
                         } else if (gAIxxz[rawdata.group] && gAIxxz[rawdata.group].city) {
                             city = gAIxxz[rawdata.group].city;
                         } else {
                             city = config.city || '';
-                        };
+                        }
                         question = qqbot.parseMessage(question).text;
                         AIxxz(rawdata, question, lang, city, (answer) => {
                             reply(rawdata, answer, { noEscape: true });
                         });
-                    };
-                };
+                    }
+                }
                 break;
 
             // 某致郁游戏，复活一时爽，一直复活一直爽
@@ -1025,7 +1025,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                     // 不用送输入了，反正要死
                     let output = pet(rawdata.from, '', true);
                     reply(rawdata, output, { noEscape: true });
-                };
+                }
                 break;
 
             // AlphaGong 龚诗生成器
@@ -1033,7 +1033,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                 if (rawdata.extra.ats.includes(botQQ)) {
                     let gong = alphaGong();
                     reply(rawdata, gong);
-                };
+                }
                 break;
 
             // AlphaKufon Zero 迫真古风生成器
@@ -1041,7 +1041,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                 if (rawdata.extra.ats.includes(botQQ)) {
                     let kufon = alphaKufonZero();
                     reply(rawdata, kufon);
-                };
+                }
                 break;
 
             // Google 翻译
@@ -1059,7 +1059,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             pGt[rawdata.from].src = undefined;
                             reply(rawdata, `已清除单 QQ 源语文。`);
                             writeConfig(pGt, './data/gt.private.js');
-                        };
+                        }
                     } else if (config.pGtTgtSwitch && input.match(new RegExp(config.pGtTgtSwitch, 'u'))) {
                         pGt[rawdata.from] = pGt[rawdata.from] || {};
                         let newTgt = qqbot.parseMessage(input.replace(new RegExp(config.pGtTgtSwitch, 'gu'), '')).text;
@@ -1071,7 +1071,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             pGt[rawdata.from].tgt = undefined;
                             reply(rawdata, `已清除单 QQ 目标语文。`);
                             writeConfig(pGt, './data/gt.private.js');
-                        };
+                        }
                     } else if (config.pGtSwapSwitch && input.match(new RegExp(config.pGtSwapSwitch, 'u'))) {
                         pGt[rawdata.from] = pGt[rawdata.from] || {};
                         gGt[rawdata.group] = gGt[rawdata.group] || {};
@@ -1092,7 +1092,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             gGt[rawdata.group].src = undefined;
                             reply(rawdata, `已清除单群源语文。`);
                             writeConfig(gGt, './data/gt.group.js');
-                        };
+                        }
                     } else if (config.gGtTgtSwitch && input.match(new RegExp(config.gGtTgtSwitch, 'u'))) {
                         gGt[rawdata.group] = gGt[rawdata.group] || {};
                         let newTgt = qqbot.parseMessage(input.replace(new RegExp(config.gGtTgtSwitch, 'gu'), '')).text;
@@ -1104,7 +1104,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             gGt[rawdata.group].tgt = undefined;
                             reply(rawdata, `已清除单群目标语文。`);
                             writeConfig(gGt, './data/gt.group.js');
-                        };
+                        }
                     } else if (config.gGtSwapSwitch && input.match(new RegExp(config.gGtSwapSwitch, 'u'))) {
                         gGt[rawdata.group] = gGt[rawdata.group] || {};
                         let newSrc = gGt[rawdata.group].tgt || config.gtTgt;
@@ -1123,14 +1123,14 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             let current = [];
                             if (pGt[rawdata.from] && pGt[rawdata.from].src) {
                                 current.push(`单 QQ 源语文为「${pGt[rawdata.from].src}」`);
-                            };
+                            }
                             if (gGt[rawdata.group] && gGt[rawdata.group].src) {
                                 current.push(`单群源语文为「${gGt[rawdata.group].src}」`);
-                            };
+                            }
                             current.push(`全局源语文为「${config.gtSrc}」`);
                             current = `当前${current.join('，')}。`;
                             reply(rawdata, current);
-                        };
+                        }
                     } else if (config.gtTgtSwitch && input.match(new RegExp(config.gtTgtSwitch, 'u'))) {
                         let newTgt = qqbot.parseMessage(input.replace(new RegExp(config.gtTgtSwitch, 'gu'), '')).text;
                         if (newTgt) {
@@ -1141,14 +1141,14 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             let current = [];
                             if (pGt[rawdata.from] && pGt[rawdata.from].tgt) {
                                 current.push(`单 QQ 目标语文为「${pGt[rawdata.from].tgt}」`);
-                            };
+                            }
                             if (gGt[rawdata.group] && gGt[rawdata.group].tgt) {
                                 current.push(`单群目标语文为「${gGt[rawdata.group].tgt}」`);
-                            };
+                            }
                             current.push(`全局目标语文为「${config.gtTgt}」`);
                             current = `当前${current.join('，')}。`;
                             reply(rawdata, current);
-                        };
+                        }
                     } else if (config.gtSwapSwitch && input.match(new RegExp(config.gtSwapSwitch, 'u'))) {
                         let newSrc = config.gtTgt;
                         let newTgt = config.gtSrc;
@@ -1165,19 +1165,19 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             src = gGt[rawdata.group].src;
                         } else {
                             src = config.gtSrc || 'auto';
-                        };
+                        }
                         if (pGt[rawdata.from] && pGt[rawdata.from].tgt) {
                             tgt = pGt[rawdata.from].tgt;
                         } else if (gGt[rawdata.group] && gGt[rawdata.group].tgt) {
                             tgt = gGt[rawdata.group].tgt;
                         } else {
                             tgt = config.gtTgt || 'en';
-                        };
+                        }
                         input = qqbot.parseMessage(input).text;
                         let output = await googleTranslate(input, src, tgt);
                         reply(rawdata, output);
-                    };
-                };
+                    }
+                }
                 break;
 
             // Google 来回翻译，翻译过去再翻译回来
@@ -1196,7 +1196,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             pGt[rawdata.from].src = undefined;
                             reply(rawdata, `已清除单 QQ 源语文。`);
                             writeConfig(pGt, './data/gt.private.js');
-                        };
+                        }
                     } else if (config.pGtTgtSwitch && input.match(new RegExp(config.pGtTgtSwitch, 'u'))) {
                         pGt[rawdata.from] = pGt[rawdata.from] || {};
                         let newTgt = qqbot.parseMessage(input.replace(new RegExp(config.pGtTgtSwitch, 'gu'), '')).text;
@@ -1208,7 +1208,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             pGt[rawdata.from].tgt = undefined;
                             reply(rawdata, `已清除单 QQ 目标语文。`);
                             writeConfig(pGt, './data/gt.private.js');
-                        };
+                        }
                     } else if (config.pGtSwapSwitch && input.match(new RegExp(config.pGtSwapSwitch, 'u'))) {
                         pGt[rawdata.from] = pGt[rawdata.from] || {};
                         gGt[rawdata.group] = gGt[rawdata.group] || {};
@@ -1229,7 +1229,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             gGt[rawdata.group].src = undefined;
                             reply(rawdata, `已清除单群源语文。`);
                             writeConfig(gGt, './data/gt.group.js');
-                        };
+                        }
                     } else if (config.gGtTgtSwitch && input.match(new RegExp(config.gGtTgtSwitch, 'u'))) {
                         gGt[rawdata.group] = gGt[rawdata.group] || {};
                         let newTgt = qqbot.parseMessage(input.replace(new RegExp(config.gGtTgtSwitch, 'gu'), '')).text;
@@ -1241,7 +1241,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             gGt[rawdata.group].tgt = undefined;
                             reply(rawdata, `已清除单群目标语文。`);
                             writeConfig(gGt, './data/gt.group.js');
-                        };
+                        }
                     } else if (config.gGtSwapSwitch && input.match(new RegExp(config.gGtSwapSwitch, 'u'))) {
                         gGt[rawdata.group] = gGt[rawdata.group] || {};
                         let newSrc = gGt[rawdata.group].tgt || config.gtTgt;
@@ -1260,14 +1260,14 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             let current = [];
                             if (pGt[rawdata.from] && pGt[rawdata.from].src) {
                                 current.push(`单 QQ 源语文为「${pGt[rawdata.from].src}」`);
-                            };
+                            }
                             if (gGt[rawdata.group] && gGt[rawdata.group].src) {
                                 current.push(`单群源语文为「${gGt[rawdata.group].src}」`);
-                            };
+                            }
                             current.push(`全局源语文为「${config.gtSrc}」`);
                             current = `当前${current.join('，')}。`;
                             reply(rawdata, current);
-                        };
+                        }
                     } else if (config.gtTgtSwitch && input.match(new RegExp(config.gtTgtSwitch, 'u'))) {
                         let newTgt = qqbot.parseMessage(input.replace(new RegExp(config.gtTgtSwitch, 'gu'), '')).text;
                         if (newTgt) {
@@ -1278,14 +1278,14 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             let current = [];
                             if (pGt[rawdata.from] && pGt[rawdata.from].tgt) {
                                 current.push(`单 QQ 目标语文为「${pGt[rawdata.from].tgt}」`);
-                            };
+                            }
                             if (gGt[rawdata.group] && gGt[rawdata.group].tgt) {
                                 current.push(`单群目标语文为「${gGt[rawdata.group].tgt}」`);
-                            };
+                            }
                             current.push(`全局目标语文为「${config.gtTgt}」`);
                             current = `当前${current.join('，')}。`;
                             reply(rawdata, current);
-                        };
+                        }
                     } else if (config.gtSwapSwitch && input.match(new RegExp(config.gtSwapSwitch, 'u'))) {
                         let newSrc = config.gtTgt;
                         let newTgt = config.gtSrc;
@@ -1302,20 +1302,20 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             src = gGt[rawdata.group].src;
                         } else {
                             src = config.gtSrc || 'auto';
-                        };
+                        }
                         if (pGt[rawdata.from] && pGt[rawdata.from].tgt) {
                             tgt = pGt[rawdata.from].tgt;
                         } else if (gGt[rawdata.group] && gGt[rawdata.group].tgt) {
                             tgt = gGt[rawdata.group].tgt;
                         } else {
                             tgt = config.gtTgt || 'en';
-                        };
+                        }
                         input = qqbot.parseMessage(input).text;
                         let output = await googleTranslate(input, src, tgt);
                         output = await googleTranslate(output, tgt, src);
                         reply(rawdata, output);
-                    };
-                };
+                    }
+                }
                 break;
 
             // 对对联
@@ -1325,7 +1325,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                     let input = qqbot.parseMessage(rawdata.raw.replace(new RegExp(`\\[CQ:at,qq=${botQQ}\\] ?`, 'gu'), '')).text;
                     let output = await couplet(input);
                     reply(rawdata, output);
-                };
+                }
                 break;
 
             case 'code':
@@ -1333,7 +1333,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                     let str = qqbot.parseMessage(rawdata.raw.replace(new RegExp(`\\[CQ:at,qq=${botQQ}\\] ?`, 'gu'), '')).text;
                     let code = charCode(str);
                     reply(rawdata, code);
-                };
+                }
                 break;
 
             // 百度翻译
@@ -1351,7 +1351,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             pGt[rawdata.from].src = undefined;
                             reply(rawdata, `已清除单 QQ 源语文。`);
                             writeConfig(pGt, './data/gt.private.js');
-                        };
+                        }
                     } else if (config.pGtTgtSwitch && input.match(new RegExp(config.pGtTgtSwitch, 'u'))) {
                         pGt[rawdata.from] = pGt[rawdata.from] || {};
                         let newTgt = qqbot.parseMessage(input.replace(new RegExp(config.pGtTgtSwitch, 'gu'), '')).text;
@@ -1363,7 +1363,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             pGt[rawdata.from].tgt = undefined;
                             reply(rawdata, `已清除单 QQ 目标语文。`);
                             writeConfig(pGt, './data/gt.private.js');
-                        };
+                        }
                     } else if (config.pGtSwapSwitch && input.match(new RegExp(config.pGtSwapSwitch, 'u'))) {
                         pGt[rawdata.from] = pGt[rawdata.from] || {};
                         gGt[rawdata.group] = gGt[rawdata.group] || {};
@@ -1384,7 +1384,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             gGt[rawdata.group].src = undefined;
                             reply(rawdata, `已清除单群源语文。`);
                             writeConfig(gGt, './data/gt.group.js');
-                        };
+                        }
                     } else if (config.gGtTgtSwitch && input.match(new RegExp(config.gGtTgtSwitch, 'u'))) {
                         gGt[rawdata.group] = gGt[rawdata.group] || {};
                         let newTgt = qqbot.parseMessage(input.replace(new RegExp(config.gGtTgtSwitch, 'gu'), '')).text;
@@ -1396,7 +1396,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             gGt[rawdata.group].tgt = undefined;
                             reply(rawdata, `已清除单群目标语文。`);
                             writeConfig(gGt, './data/gt.group.js');
-                        };
+                        }
                     } else if (config.gGtSwapSwitch && input.match(new RegExp(config.gGtSwapSwitch, 'u'))) {
                         gGt[rawdata.group] = gGt[rawdata.group] || {};
                         let newSrc = gGt[rawdata.group].tgt || config.gtTgt;
@@ -1415,14 +1415,14 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             let current = [];
                             if (pGt[rawdata.from] && pGt[rawdata.from].src) {
                                 current.push(`单 QQ 源语文为「${pGt[rawdata.from].src}」`);
-                            };
+                            }
                             if (gGt[rawdata.group] && gGt[rawdata.group].src) {
                                 current.push(`单群源语文为「${gGt[rawdata.group].src}」`);
-                            };
+                            }
                             current.push(`全局源语文为「${config.gtSrc}」`);
                             current = `当前${current.join('，')}。`;
                             reply(rawdata, current);
-                        };
+                        }
                     } else if (config.gtTgtSwitch && input.match(new RegExp(config.gtTgtSwitch, 'u'))) {
                         let newTgt = qqbot.parseMessage(input.replace(new RegExp(config.gtTgtSwitch, 'gu'), '')).text;
                         if (newTgt) {
@@ -1433,14 +1433,14 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             let current = [];
                             if (pGt[rawdata.from] && pGt[rawdata.from].tgt) {
                                 current.push(`单 QQ 目标语文为「${pGt[rawdata.from].tgt}」`);
-                            };
+                            }
                             if (gGt[rawdata.group] && gGt[rawdata.group].tgt) {
                                 current.push(`单群目标语文为「${gGt[rawdata.group].tgt}」`);
-                            };
+                            }
                             current.push(`全局目标语文为「${config.gtTgt}」`);
                             current = `当前${current.join('，')}。`;
                             reply(rawdata, current);
-                        };
+                        }
                     } else if (config.gtSwapSwitch && input.match(new RegExp(config.gtSwapSwitch, 'u'))) {
                         let newSrc = config.gtTgt;
                         let newTgt = config.gtSrc;
@@ -1457,19 +1457,19 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             src = gGt[rawdata.group].src;
                         } else {
                             src = config.gtSrc || 'auto';
-                        };
+                        }
                         if (pGt[rawdata.from] && pGt[rawdata.from].tgt) {
                             tgt = pGt[rawdata.from].tgt;
                         } else if (gGt[rawdata.group] && gGt[rawdata.group].tgt) {
                             tgt = gGt[rawdata.group].tgt;
                         } else {
                             tgt = config.gtTgt || 'en';
-                        };
+                        }
                         input = qqbot.parseMessage(input).text;
                         let output = await baiduFanyi(input, src, tgt);
                         reply(rawdata, output);
-                    };
-                };
+                    }
+                }
                 break;
 
             // 百度来回翻译
@@ -1487,7 +1487,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             pGt[rawdata.from].src = undefined;
                             reply(rawdata, `已清除单 QQ 源语文。`);
                             writeConfig(pGt, './data/gt.private.js');
-                        };
+                        }
                     } else if (config.pGtTgtSwitch && input.match(new RegExp(config.pGtTgtSwitch, 'u'))) {
                         pGt[rawdata.from] = pGt[rawdata.from] || {};
                         let newTgt = qqbot.parseMessage(input.replace(new RegExp(config.pGtTgtSwitch, 'gu'), '')).text;
@@ -1499,7 +1499,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             pGt[rawdata.from].tgt = undefined;
                             reply(rawdata, `已清除单 QQ 目标语文。`);
                             writeConfig(pGt, './data/gt.private.js');
-                        };
+                        }
                     } else if (config.pGtSwapSwitch && input.match(new RegExp(config.pGtSwapSwitch, 'u'))) {
                         pGt[rawdata.from] = pGt[rawdata.from] || {};
                         gGt[rawdata.group] = gGt[rawdata.group] || {};
@@ -1520,7 +1520,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             gGt[rawdata.group].src = undefined;
                             reply(rawdata, `已清除单群源语文。`);
                             writeConfig(gGt, './data/gt.group.js');
-                        };
+                        }
                     } else if (config.gGtTgtSwitch && input.match(new RegExp(config.gGtTgtSwitch, 'u'))) {
                         gGt[rawdata.group] = gGt[rawdata.group] || {};
                         let newTgt = qqbot.parseMessage(input.replace(new RegExp(config.gGtTgtSwitch, 'gu'), '')).text;
@@ -1532,7 +1532,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             gGt[rawdata.group].tgt = undefined;
                             reply(rawdata, `已清除单群目标语文。`);
                             writeConfig(gGt, './data/gt.group.js');
-                        };
+                        }
                     } else if (config.gGtSwapSwitch && input.match(new RegExp(config.gGtSwapSwitch, 'u'))) {
                         gGt[rawdata.group] = gGt[rawdata.group] || {};
                         let newSrc = gGt[rawdata.group].tgt || config.gtTgt;
@@ -1551,14 +1551,14 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             let current = [];
                             if (pGt[rawdata.from] && pGt[rawdata.from].src) {
                                 current.push(`单 QQ 源语文为「${pGt[rawdata.from].src}」`);
-                            };
+                            }
                             if (gGt[rawdata.group] && gGt[rawdata.group].src) {
                                 current.push(`单群源语文为「${gGt[rawdata.group].src}」`);
-                            };
+                            }
                             current.push(`全局源语文为「${config.gtSrc}」`);
                             current = `当前${current.join('，')}。`;
                             reply(rawdata, current);
-                        };
+                        }
                     } else if (config.gtTgtSwitch && input.match(new RegExp(config.gtTgtSwitch, 'u'))) {
                         let newTgt = qqbot.parseMessage(input.replace(new RegExp(config.gtTgtSwitch, 'gu'), '')).text;
                         if (newTgt) {
@@ -1569,14 +1569,14 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             let current = [];
                             if (pGt[rawdata.from] && pGt[rawdata.from].tgt) {
                                 current.push(`单 QQ 目标语文为「${pGt[rawdata.from].tgt}」`);
-                            };
+                            }
                             if (gGt[rawdata.group] && gGt[rawdata.group].tgt) {
                                 current.push(`单群目标语文为「${gGt[rawdata.group].tgt}」`);
-                            };
+                            }
                             current.push(`全局目标语文为「${config.gtTgt}」`);
                             current = `当前${current.join('，')}。`;
                             reply(rawdata, current);
-                        };
+                        }
                     } else if (config.gtSwapSwitch && input.match(new RegExp(config.gtSwapSwitch, 'u'))) {
                         let newSrc = config.gtTgt;
                         let newTgt = config.gtSrc;
@@ -1593,20 +1593,20 @@ qqbot.on('GroupMessage', async (rawdata) => {
                             src = gGt[rawdata.group].src;
                         } else {
                             src = config.gtSrc || 'auto';
-                        };
+                        }
                         if (pGt[rawdata.from] && pGt[rawdata.from].tgt) {
                             tgt = pGt[rawdata.from].tgt;
                         } else if (gGt[rawdata.group] && gGt[rawdata.group].tgt) {
                             tgt = gGt[rawdata.group].tgt;
                         } else {
                             tgt = config.gtTgt || 'en';
-                        };
+                        }
                         input = qqbot.parseMessage(input).text;
                         let output = await baiduFanyi(input, src, tgt);
                         output = await baiduFanyi(output, tgt, src);
                         reply(rawdata, output);
-                    };
-                };
+                    }
+                }
                 break;
 
             // 阴阳怪气
@@ -1616,7 +1616,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                     let question = rawdata.raw.replace(new RegExp(`\\[CQ:at,qq=${botQQ}\\] ?`, 'gu'), '');
                     let answer = jiowjeh(question);
                     reply(rawdata, answer, { noEscape: true });
-                };
+                }
                 break;
 
             // 售壬控模拟器
@@ -1625,7 +1625,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                     let sentence = rawdata.raw.replace(new RegExp(`\\[CQ:at,qq=${botQQ}\\] ?`, 'gu'), '');
                     let str = wtfurry(sentence);
                     reply(rawdata, str, { noEscape: true });
-                };
+                }
                 break;
 
             // 营销号，如紫火般燃烧
@@ -1634,7 +1634,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                     let events = qqbot.parseMessage(rawdata.raw.replace(new RegExp(`\\[CQ:at,qq=${botQQ}\\] ?`, 'gu'), '')).text.split('\n').filter((value) => value);
                     let template = await yngshiau(events[0] || '', events[1] || '');
                     reply(rawdata, template, { noEscape: true });
-                };
+                }
                 break;
 
             // 动态组字
@@ -1643,7 +1643,7 @@ qqbot.on('GroupMessage', async (rawdata) => {
                     let str = qqbot.parseMessage(rawdata.raw.replace(new RegExp(`\\[CQ:at,qq=${botQQ}\\] ?`, 'gu'), '')).text;
                     let output = await zuzi(str);
                     reply(rawdata, output, { noEscape: true });
-                };
+                }
                 break;
 
             // 字元组字
@@ -1652,16 +1652,16 @@ qqbot.on('GroupMessage', async (rawdata) => {
                     let str = qqbot.parseMessage(rawdata.raw.replace(new RegExp(`\\[CQ:at,qq=${botQQ}\\] ?`, 'gu'), '')).text;
                     let output = await ichara(str);
                     reply(rawdata, output, { noEscape: true });
-                };
+                }
                 break;
 
             default:
                 if (rawdata.extra.ats.includes(botQQ)) {
                     reply(rawdata, '当前模式不存在，请检查设定。');
-                };
+                }
                 break;
-        };
-    };
+        }
+    }
 });
 // 私聊
 qqbot.on('PrivateMessage', async (rawdata) => {
@@ -1675,7 +1675,7 @@ qqbot.on('PrivateMessage', async (rawdata) => {
             pMode[rawdata.from] = undefined;
             reply(rawdata, `已清除单 QQ 模式。\n${modeList}`);
             writeConfig(pMode, './data/mode.private.js');
-        };
+        }
     } else if (config.modeSwitch && rawdata.raw.match(new RegExp(config.modeSwitch, 'u'))) {
         let newMode = qqbot.parseMessage(rawdata.raw.replace(new RegExp(config.modeSwitch, 'gu'), '')).text;
         if (newMode) {
@@ -1686,11 +1686,11 @@ qqbot.on('PrivateMessage', async (rawdata) => {
             let current = [];
             if (pMode[rawdata.from]) {
                 current.push(`单 QQ 模式为「${pMode[rawdata.from]}」`);
-            };
+            }
             current.push(`全局模式为「${config.mode}」`);
             current = `当前${current.join('，')}。`;
             reply(rawdata, `${current}\n${modeList}`);
-        };
+        }
     } else if (config.forceWriteSwitch && rawdata.raw.match(new RegExp(config.forceWriteSwitch, 'u'))) {
         try {
             fs.accessSync('./data/');
@@ -1699,8 +1699,8 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                 fs.mkdirSync('./data/');
             } catch (err) {
                 conLog(`Failed to create data directory`, true);
-            };
-        };
+            }
+        }
         writeConfig(config, './config.js');
         writeConfig(pMode, './data/mode.private.js');
         writeConfig(gMode, './data/mode.group.js');
@@ -1719,7 +1719,7 @@ qqbot.on('PrivateMessage', async (rawdata) => {
             mode = pMode[rawdata.from];
         } else {
             mode = config.mode;
-        };
+        }
         let question;
         let input;
         let str;
@@ -1745,7 +1745,7 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         pAIxxz[rawdata.from].lang = undefined;
                         reply(rawdata, `已清除单 QQ 语文。`);
                         writeConfig(pAIxxz, './data/AIxxz.private.js');
-                    };
+                    }
                 } else if (config.pCitySwitch && question.match(new RegExp(config.pCitySwitch, 'u'))) {
                     pAIxxz[rawdata.from] = pAIxxz[rawdata.from] || {};
                     let newCity = qqbot.parseMessage(question.replace(new RegExp(config.pCitySwitch, 'gu'), '')).text;
@@ -1757,7 +1757,7 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         pAIxxz[rawdata.from].city = undefined;
                         reply(rawdata, `已清除单 QQ 城市。`);
                         writeConfig(pAIxxz, './data/AIxxz.private.js');
-                    };
+                    }
                 } else if (config.langSwitch && question.match(new RegExp(config.langSwitch, 'u'))) {
                     let newLang = qqbot.parseMessage(question.replace(new RegExp(config.langSwitch, 'gu'), '')).text;
                     if (newLang) {
@@ -1768,11 +1768,11 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         let current = [];
                         if (pAIxxz[rawdata.from] && pAIxxz[rawdata.from].lang) {
                             current.push(`单 QQ 语文为「${pAIxxz[rawdata.from].lang}」`);
-                        };
+                        }
                         current.push(`全局语文为「${config.lang}」`);
                         current = `当前${current.join('，')}。`;
                         reply(rawdata, current);
-                    };
+                    }
                 } else if (config.citySwitch && question.match(new RegExp(config.citySwitch, 'u'))) {
                     let newCity = qqbot.parseMessage(question.replace(new RegExp(config.citySwitch, 'gu'), '')).text;
                     if (newCity) {
@@ -1783,11 +1783,11 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         let current = [];
                         if (pAIxxz[rawdata.from] && pAIxxz[rawdata.from].city) {
                             current.push(`单 QQ 城市为「${pAIxxz[rawdata.from].city}」`);
-                        };
+                        }
                         current.push(`全局城市为「${config.city}」`);
                         current = `当前${current.join('，')}。`;
                         reply(rawdata, current);
-                    };
+                    }
                 } else {
                     let lang;
                     let city;
@@ -1795,17 +1795,17 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         lang = pAIxxz[rawdata.from].lang;
                     } else {
                         lang = config.lang || 'zh-CN';
-                    };
+                    }
                     if (pAIxxz[rawdata.from] && pAIxxz[rawdata.from].city) {
                         city = pAIxxz[rawdata.from].city;
                     } else {
                         city = config.city || '';
-                    };
+                    }
                     question = qqbot.parseMessage(question).text;
                     AIxxz(rawdata, question, lang, city, (answer) => {
                         reply(rawdata, answer, { noEscape: true });
                     });
-                };
+                }
                 break;
 
             case 'pet':
@@ -1837,7 +1837,7 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         pGt[rawdata.from].src = undefined;
                         reply(rawdata, `已清除单 QQ 源语文。`);
                         writeConfig(pGt, './data/gt.private.js');
-                    };
+                    }
                 } else if (config.pGtTgtSwitch && input.match(new RegExp(config.pGtTgtSwitch, 'u'))) {
                     pGt[rawdata.from] = pGt[rawdata.from] || {};
                     let newTgt = qqbot.parseMessage(input.replace(new RegExp(config.pGtTgtSwitch, 'gu'), '')).text;
@@ -1849,7 +1849,7 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         pGt[rawdata.from].tgt = undefined;
                         reply(rawdata, `已清除单 QQ 目标语文。`);
                         writeConfig(pGt, './data/gt.private.js');
-                    };
+                    }
                 } else if (config.pGtSwapSwitch && input.match(new RegExp(config.pGtSwapSwitch, 'u'))) {
                     pGt[rawdata.from] = pGt[rawdata.from] || {};
                     let newSrc = pGt[rawdata.from].tgt || config.gtTgt;
@@ -1868,11 +1868,11 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         let current = [];
                         if (pGt[rawdata.from] && pGt[rawdata.from].src) {
                             current.push(`单 QQ 源语文为「${pGt[rawdata.from].src}」`);
-                        };
+                        }
                         current.push(`全局源语文为「${config.gtSrc}」`);
                         current = `当前${current.join('，')}。`;
                         reply(rawdata, current);
-                    };
+                    }
                 } else if (config.gtTgtSwitch && input.match(new RegExp(config.gtTgtSwitch, 'u'))) {
                     let newTgt = qqbot.parseMessage(input.replace(new RegExp(config.gtTgtSwitch, 'gu'), '')).text;
                     if (newTgt) {
@@ -1883,11 +1883,11 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         let current = [];
                         if (pGt[rawdata.from] && pGt[rawdata.from].tgt) {
                             current.push(`单 QQ 目标语文为「${pGt[rawdata.from].tgt}」`);
-                        };
+                        }
                         current.push(`全局目标语文为「${config.gtTgt}」`);
                         current = `当前${current.join('，')}。`;
                         reply(rawdata, current);
-                    };
+                    }
                 } else if (config.gtSwapSwitch && input.match(new RegExp(config.gtSwapSwitch, 'u'))) {
                     let newSrc = config.gtTgt;
                     let newTgt = config.gtSrc;
@@ -1902,16 +1902,16 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         src = pGt[rawdata.from].src;
                     } else {
                         src = config.gtSrc || 'auto';
-                    };
+                    }
                     if (pGt[rawdata.from] && pGt[rawdata.from].tgt) {
                         tgt = pGt[rawdata.from].tgt;
                     } else {
                         tgt = config.gtTgt || 'en';
-                    };
+                    }
                     input = qqbot.parseMessage(input).text;
                     output = await googleTranslate(input, src, tgt);
                     reply(rawdata, output);
-                };
+                }
                 break;
 
             case 'gtRound':
@@ -1927,7 +1927,7 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         pGt[rawdata.from].src = undefined;
                         reply(rawdata, `已清除单 QQ 源语文。`);
                         writeConfig(pGt, './data/gt.private.js');
-                    };
+                    }
                 } else if (config.pGtTgtSwitch && input.match(new RegExp(config.pGtTgtSwitch, 'u'))) {
                     pGt[rawdata.from] = pGt[rawdata.from] || {};
                     let newTgt = qqbot.parseMessage(input.replace(new RegExp(config.pGtTgtSwitch, 'gu'), '')).text;
@@ -1939,7 +1939,7 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         pGt[rawdata.from].tgt = undefined;
                         reply(rawdata, `已清除单 QQ 目标语文。`);
                         writeConfig(pGt, './data/gt.private.js');
-                    };
+                    }
                 } else if (config.pGtSwapSwitch && input.match(new RegExp(config.pGtSwapSwitch, 'u'))) {
                     pGt[rawdata.from] = pGt[rawdata.from] || {};
                     let newSrc = pGt[rawdata.from].tgt || config.gtTgt;
@@ -1958,11 +1958,11 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         let current = [];
                         if (pGt[rawdata.from] && pGt[rawdata.from].src) {
                             current.push(`单 QQ 源语文为「${pGt[rawdata.from].src}」`);
-                        };
+                        }
                         current.push(`全局源语文为「${config.gtSrc}」`);
                         current = `当前${current.join('，')}。`;
                         reply(rawdata, current);
-                    };
+                    }
                 } else if (config.gtTgtSwitch && input.match(new RegExp(config.gtTgtSwitch, 'u'))) {
                     let newTgt = qqbot.parseMessage(input.replace(new RegExp(config.gtTgtSwitch, 'gu'), '')).text;
                     if (newTgt) {
@@ -1973,11 +1973,11 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         let current = [];
                         if (pGt[rawdata.from] && pGt[rawdata.from].tgt) {
                             current.push(`单 QQ 目标语文为「${pGt[rawdata.from].tgt}」`);
-                        };
+                        }
                         current.push(`全局目标语文为「${config.gtTgt}」`);
                         current = `当前${current.join('，')}。`;
                         reply(rawdata, current);
-                    };
+                    }
                 } else if (config.gtSwapSwitch && input.match(new RegExp(config.gtSwapSwitch, 'u'))) {
                     let newSrc = config.gtTgt;
                     let newTgt = config.gtSrc;
@@ -1992,17 +1992,17 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         src = pGt[rawdata.from].src;
                     } else {
                         src = config.gtSrc || 'auto';
-                    };
+                    }
                     if (pGt[rawdata.from] && pGt[rawdata.from].tgt) {
                         tgt = pGt[rawdata.from].tgt;
                     } else {
                         tgt = config.gtTgt || 'en';
-                    };
+                    }
                     input = qqbot.parseMessage(input).text;
                     output = await googleTranslate(input, src, tgt);
                     output = await googleTranslate(output, tgt, src);
                     reply(rawdata, output);
-                };
+                }
                 break;
 
             case 'couplet':
@@ -2030,7 +2030,7 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         pGt[rawdata.from].src = undefined;
                         reply(rawdata, `已清除单 QQ 源语文。`);
                         writeConfig(pGt, './data/gt.private.js');
-                    };
+                    }
                 } else if (config.pGtTgtSwitch && input.match(new RegExp(config.pGtTgtSwitch, 'u'))) {
                     pGt[rawdata.from] = pGt[rawdata.from] || {};
                     let newTgt = qqbot.parseMessage(input.replace(new RegExp(config.pGtTgtSwitch, 'gu'), '')).text;
@@ -2042,7 +2042,7 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         pGt[rawdata.from].tgt = undefined;
                         reply(rawdata, `已清除单 QQ 目标语文。`);
                         writeConfig(pGt, './data/gt.private.js');
-                    };
+                    }
                 } else if (config.pGtSwapSwitch && input.match(new RegExp(config.pGtSwapSwitch, 'u'))) {
                     pGt[rawdata.from] = pGt[rawdata.from] || {};
                     let newSrc = pGt[rawdata.from].tgt || config.gtTgt;
@@ -2061,11 +2061,11 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         let current = [];
                         if (pGt[rawdata.from] && pGt[rawdata.from].src) {
                             current.push(`单 QQ 源语文为「${pGt[rawdata.from].src}」`);
-                        };
+                        }
                         current.push(`全局源语文为「${config.gtSrc}」`);
                         current = `当前${current.join('，')}。`;
                         reply(rawdata, current);
-                    };
+                    }
                 } else if (config.gtTgtSwitch && input.match(new RegExp(config.gtTgtSwitch, 'u'))) {
                     let newTgt = qqbot.parseMessage(input.replace(new RegExp(config.gtTgtSwitch, 'gu'), '')).text;
                     if (newTgt) {
@@ -2076,11 +2076,11 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         let current = [];
                         if (pGt[rawdata.from] && pGt[rawdata.from].tgt) {
                             current.push(`单 QQ 目标语文为「${pGt[rawdata.from].tgt}」`);
-                        };
+                        }
                         current.push(`全局目标语文为「${config.gtTgt}」`);
                         current = `当前${current.join('，')}。`;
                         reply(rawdata, current);
-                    };
+                    }
                 } else if (config.gtSwapSwitch && input.match(new RegExp(config.gtSwapSwitch, 'u'))) {
                     let newSrc = config.gtTgt;
                     let newTgt = config.gtSrc;
@@ -2095,16 +2095,16 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         src = pGt[rawdata.from].src;
                     } else {
                         src = config.gtSrc || 'auto';
-                    };
+                    }
                     if (pGt[rawdata.from] && pGt[rawdata.from].tgt) {
                         tgt = pGt[rawdata.from].tgt;
                     } else {
                         tgt = config.gtTgt || 'en';
-                    };
+                    }
                     input = qqbot.parseMessage(input).text;
                     output = await baiduFanyi(input, src, tgt);
                     reply(rawdata, output);
-                };
+                }
                 break;
 
             case 'bfRound':
@@ -2120,7 +2120,7 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         pGt[rawdata.from].src = undefined;
                         reply(rawdata, `已清除单 QQ 源语文。`);
                         writeConfig(pGt, './data/gt.private.js');
-                    };
+                    }
                 } else if (config.pGtTgtSwitch && input.match(new RegExp(config.pGtTgtSwitch, 'u'))) {
                     pGt[rawdata.from] = pGt[rawdata.from] || {};
                     let newTgt = qqbot.parseMessage(input.replace(new RegExp(config.pGtTgtSwitch, 'gu'), '')).text;
@@ -2132,7 +2132,7 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         pGt[rawdata.from].tgt = undefined;
                         reply(rawdata, `已清除单 QQ 目标语文。`);
                         writeConfig(pGt, './data/gt.private.js');
-                    };
+                    }
                 } else if (config.pGtSwapSwitch && input.match(new RegExp(config.pGtSwapSwitch, 'u'))) {
                     pGt[rawdata.from] = pGt[rawdata.from] || {};
                     let newSrc = pGt[rawdata.from].tgt || config.gtTgt;
@@ -2151,11 +2151,11 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         let current = [];
                         if (pGt[rawdata.from] && pGt[rawdata.from].src) {
                             current.push(`单 QQ 源语文为「${pGt[rawdata.from].src}」`);
-                        };
+                        }
                         current.push(`全局源语文为「${config.gtSrc}」`);
                         current = `当前${current.join('，')}。`;
                         reply(rawdata, current);
-                    };
+                    }
                 } else if (config.gtTgtSwitch && input.match(new RegExp(config.gtTgtSwitch, 'u'))) {
                     let newTgt = qqbot.parseMessage(input.replace(new RegExp(config.gtTgtSwitch, 'gu'), '')).text;
                     if (newTgt) {
@@ -2166,11 +2166,11 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         let current = [];
                         if (pGt[rawdata.from] && pGt[rawdata.from].tgt) {
                             current.push(`单 QQ 目标语文为「${pGt[rawdata.from].tgt}」`);
-                        };
+                        }
                         current.push(`全局目标语文为「${config.gtTgt}」`);
                         current = `当前${current.join('，')}。`;
                         reply(rawdata, current);
-                    };
+                    }
                 } else if (config.gtSwapSwitch && input.match(new RegExp(config.gtSwapSwitch, 'u'))) {
                     let newSrc = config.gtTgt;
                     let newTgt = config.gtSrc;
@@ -2185,17 +2185,17 @@ qqbot.on('PrivateMessage', async (rawdata) => {
                         src = pGt[rawdata.from].src;
                     } else {
                         src = config.gtSrc || 'auto';
-                    };
+                    }
                     if (pGt[rawdata.from] && pGt[rawdata.from].tgt) {
                         tgt = pGt[rawdata.from].tgt;
                     } else {
                         tgt = config.gtTgt || 'en';
-                    };
+                    }
                     input = qqbot.parseMessage(input).text;
                     output = await baiduFanyi(input, src, tgt);
                     output = await baiduFanyi(output, tgt, src);
                     reply(rawdata, output);
-                };
+                }
                 break;
 
             case 'jiowjeh':
@@ -2231,6 +2231,6 @@ qqbot.on('PrivateMessage', async (rawdata) => {
             default:
                 reply(rawdata, '当前模式不存在，请检查设定。');
                 break;
-        };
-    };
+        }
+    }
 });
